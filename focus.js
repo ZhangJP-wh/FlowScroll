@@ -16,3 +16,13 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  }).catch(()=>reply(false))
  return true
 })
+
+chrome.action.onClicked.addListener(async tab=>{
+ try{
+  await chrome.scripting.executeScript({target:{tabId:tab.id},files:['scroll.js','panel.js']})
+  await chrome.action.setBadgeText({tabId:tab.id,text:''})
+ }catch{
+  await chrome.action.setBadgeText({tabId:tab.id,text:'!'})
+  await chrome.action.setTitle({tabId:tab.id,title:'请在加载完成的普通网页上打开慢刷'})
+ }
+})

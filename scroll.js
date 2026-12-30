@@ -52,25 +52,13 @@
  foreground=false
  cancelAnimationFrame(frame)
  }
- let panelFocused=false
- chrome.runtime.onConnect?.addListener(port=>{
- if(port.name!=='flow-panel')return
- port.onMessage.addListener(focused=>{
- panelFocused=focused
- refreshFocus()
- })
- port.onDisconnect.addListener(()=>{
- panelFocused=false
- refreshFocus()
- })
- })
  async function refreshFocus(){
  if(!running)return
  suspend()
  if(document.hidden)return
  const request=generation
  try{
- const active=panelFocused||document.hasFocus()||await chrome.runtime.sendMessage({action:'checkFocus'}).catch(()=>false)
+ const active=document.hasFocus()||await chrome.runtime.sendMessage({action:'checkFocus'}).catch(()=>false)
  if(request!==generation||document.hidden||!running)return
  if(!active){
  retry=setTimeout(refreshFocus,500)
@@ -150,7 +138,7 @@
  refreshFocus()
  }
  const state=()=>({running,speed,phase:!running?'已暂停':!foreground?'等待前台':stall?'等待内容':moved?'滚动中':'启动中'})
- globalThis.slowFeed={state}
+ globalThis.slowFeed={state,start,stop,setSpeed(value){speed=value}}
  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  if(msg.action==='refreshFocus'){refreshFocus();reply(true);return}
  if(msg.action==='status'){reply(state());return}
