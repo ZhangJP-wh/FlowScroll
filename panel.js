@@ -8,16 +8,16 @@
 .box{width:100%;box-sizing:border-box;border:1px solid #bcd6cd;border-radius:16px;box-shadow:0 6px 28px #102f2733;padding:18px;max-height:100vh;overflow:auto;overscroll-behavior:contain;background:#f5f8f6;color:#193d35;font:14px system-ui}
 header,section,nav{display:flex;justify-content:space-between;align-items:center}
 header{font-size:21px;font-weight:700}small{font:12px system-ui;background:#dcece6;padding:5px 10px;border-radius:20px}
-section{margin-top:24px}b{font-size:23px;font-variant-numeric:tabular-nums}
+section{margin-top:14px}b{font-size:23px;font-variant-numeric:tabular-nums}
 input{width:100%;accent-color:#087863;margin:14px 0}
 button{cursor:pointer;border:1px solid #c9dcd6;border-radius:10px;padding:7px min(16px,3vw);background:white;color:inherit;font:inherit}
 nav button[aria-pressed=true]{background:#086955;color:white;border-color:#086955;font-weight:600}button:hover{filter:brightness(.94)}#toggle{background:#086955;color:white;width:100%;padding:12px;margin-top:20px;font-weight:bold}
 footer{text-align:center;color:#526961;margin-top:12px;font-size:12px}
-header{cursor:grab;touch-action:none;user-select:none}
-header:active{cursor:grabbing}
-small{margin-left:auto}
+header{background:#daeee6;border-bottom:1px solid #c3dfd4;margin:-18px -18px 0;padding:15px 18px;cursor:grab;touch-action:none;user-select:none}
+header:active{cursor:grabbing;background:#cde7dc}
+small{margin-left:auto;background:#f5fbf8}
 #close{font:22px/1 system-ui;padding:3px 6px;border:0;background:none;margin-left:6px}
-#close:hover{background:#dcece6}
+#close:hover{background:#c2e0d4}
 input{box-sizing:border-box;display:block}
 </style><div class="box" role="region" aria-label="慢刷">
 <header title="按住拖动面板"><span style="display:flex;align-items:center;gap:8px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="26" height="26">
