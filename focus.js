@@ -11,8 +11,8 @@ chrome.tabs.onActivated.addListener(refresh)
 chrome.tabs.onAttached.addListener(refresh)
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  if(msg.action!=='checkFocus'||!sender.tab)return
- chrome.windows.get(sender.tab.windowId,{populate:true}).then(win=>{
-  reply(win.focused&&win.state!=='minimized'&&win.tabs.some(t=>t.id===sender.tab.id&&t.active))
+ chrome.windows.get(sender.tab.windowId).then(win=>{
+  reply(win.focused&&win.state!=='minimized'&&sender.tab.active)
  }).catch(()=>reply(false))
  return true
 })

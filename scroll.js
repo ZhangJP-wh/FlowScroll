@@ -3,6 +3,7 @@
  let running=false,speed=null,target,frame,last,carry,stall
  const root=()=>document.scrollingElement
  function choose(){
+ if(onX&&root()?.scrollHeight>innerHeight+1&&document.querySelector('main article[data-testid="tweet"]'))return root()
  const seen=new Set()
  for(const x of [.5,.38,.62,.75,.25]){
  for(const hit of document.elementsFromPoint(innerWidth*x,innerHeight*.5)){
@@ -44,20 +45,38 @@
  }
  }
  }
- let generation=0, foreground=false
+ let generation=0, foreground=false, retry, moved=false
  function suspend(){
+ clearTimeout(retry)
  generation++
  foreground=false
  cancelAnimationFrame(frame)
  }
+ let panelFocused=false
+ chrome.runtime.onConnect?.addListener(port=>{
+ if(port.name!=='flow-panel')return
+ port.onMessage.addListener(focused=>{
+ panelFocused=focused
+ refreshFocus()
+ })
+ port.onDisconnect.addListener(()=>{
+ panelFocused=false
+ refreshFocus()
+ })
+ })
  async function refreshFocus(){
  if(!running)return
  suspend()
  if(document.hidden)return
  const request=generation
  try{
- const active=await chrome.runtime.sendMessage({action:'checkFocus'})
- if(request!==generation||!active||document.hidden||!running)return
+ const active=panelFocused||document.hasFocus()||await chrome.runtime.sendMessage({action:'checkFocus'}).catch(()=>false)
+ if(request!==generation||document.hidden||!running)return
+ if(!active){
+ retry=setTimeout(refreshFocus,500)
+ return
+ }
+ moved=false
  foreground=true
  last=performance.now()
  stall=0
@@ -82,11 +101,16 @@
  if(!target?.isConnected){target=choose();stall=0}
  carry+=dt*speed/1000
  const step=Math.floor(carry)
- if(step){
+ if(step>0){
  carry-=step
  const before=target.scrollTop
  target.scrollBy({top:step,behavior:'instant'})
- if(target.scrollTop>before)stall=0
+ const delta=target.scrollTop-before
+ if(delta>0){
+ moved=true
+ stall=0
+ if(Math.abs(step-delta)<1)carry+=step-delta
+ }
  else if(!stall)stall=now
  else if(now-stall>5000){stop();return}
  else if(now-stall>1000)target=choose()
@@ -101,10 +125,11 @@
  addEventListener('keydown',key,true)
  refreshFocus()
  }
- const state=()=>({running,speed})
+ const state=()=>({running,speed,phase:!running?'已暂停':!foreground?'等待前台':stall?'等待内容':moved?'滚动中':'启动中'})
  globalThis.slowFeed={state}
  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
  if(msg.action==='refreshFocus'){refreshFocus();reply(true);return}
+ if(msg.action==='status'){reply(state());return}
  speed=msg.speed
  if(msg.action==='start')start()
  if(msg.action==='stop')stop()
