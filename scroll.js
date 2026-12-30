@@ -77,6 +77,7 @@
  return
  }
  moved=false
+ remember()
  foreground=true
  last=performance.now()
  stall=0
@@ -86,15 +87,35 @@
  document.addEventListener('visibilitychange',refreshFocus)
  addEventListener('focus',refreshFocus)
  addEventListener('blur',refreshFocus)
+ // Wheel intent arrives before the browser moves. Scroll position also
+ // covers scrollbar dragging and keyboard scrolling without a wheel event.
+ let previousTop, previousHeight
+ function remember(){
+ previousTop=target?.scrollTop
+ previousHeight=target?.scrollHeight
+ }
+ function wheel(e){
+ if(!document.hidden&&!e.ctrlKey&&e.deltaY<0&&Math.abs(e.deltaY)>=Math.abs(e.deltaX))stop()
+ }
+ function checkBack(){
+ if(!foreground||!target?.isConnected||document.hidden)return
+ // A virtualized feed can remove rows above the viewport and rebase scrollTop.
+ if(target.scrollTop<previousTop-0.5&&target.scrollHeight===previousHeight)stop()
+ else remember()
+ }
  function stop(){
  running=false
  suspend()
  removeEventListener('keydown',key,true)
+ removeEventListener('wheel',wheel,true)
+ removeEventListener('scroll',checkBack,true)
  target=null
  }
  function key(e){if(e.key==='Escape')stop()}
  function tick(now){
  if(!running||!foreground||document.hidden)return
+ checkBack()
+ if(!running)return
  expandPosts(now)
  const dt=Math.min(100,Math.max(0,now-last))
  last=now
@@ -115,6 +136,7 @@
  else if(now-stall>5000){stop();return}
  else if(now-stall>1000)target=choose()
  }
+ remember()
  frame=requestAnimationFrame(tick)
  }
  function start(){
@@ -123,6 +145,8 @@
  nextScan=carry=stall=0
  running=true
  addEventListener('keydown',key,true)
+ addEventListener('wheel',wheel,{capture:true,passive:true})
+ addEventListener('scroll',checkBack,{capture:true,passive:true})
  refreshFocus()
  }
  const state=()=>({running,speed,phase:!running?'已暂停':!foreground?'等待前台':stall?'等待内容':moved?'滚动中':'启动中'})
