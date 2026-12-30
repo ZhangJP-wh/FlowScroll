@@ -44,14 +44,38 @@
  }
  }
  }
+ let generation=0, foreground=false
+ function suspend(){
+ generation++
+ foreground=false
+ cancelAnimationFrame(frame)
+ }
+ async function refreshFocus(){
+ if(!running)return
+ suspend()
+ if(document.hidden)return
+ const request=generation
+ try{
+ const active=await chrome.runtime.sendMessage({action:'checkFocus'})
+ if(request!==generation||!active||document.hidden||!running)return
+ foreground=true
+ last=performance.now()
+ stall=0
+ frame=requestAnimationFrame(tick)
+ }catch{stop()}
+ }
+ document.addEventListener('visibilitychange',refreshFocus)
+ addEventListener('focus',refreshFocus)
+ addEventListener('blur',refreshFocus)
  function stop(){
  running=false
- cancelAnimationFrame(frame)
+ suspend()
  removeEventListener('keydown',key,true)
  target=null
  }
  function key(e){if(e.key==='Escape')stop()}
  function tick(now){
+ if(!running||!foreground||document.hidden)return
  expandPosts(now)
  const dt=Math.min(100,Math.max(0,now-last))
  last=now
@@ -71,16 +95,16 @@
  }
  function start(){
  if(running)return
- target=choose()
- last=performance.now()
+ target=null
  nextScan=carry=stall=0
  running=true
  addEventListener('keydown',key,true)
- frame=requestAnimationFrame(tick)
+ refreshFocus()
  }
  const state=()=>({running,speed})
  globalThis.slowFeed={state}
  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+ if(msg.action==='refreshFocus'){refreshFocus();reply(true);return}
  speed=msg.speed
  if(msg.action==='start')start()
  if(msg.action==='stop')stop()
