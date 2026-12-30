@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "慢刷 · 匀速滚动",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "background": {"service_worker": "focus.js"},
   "description": "在当前标签页自动向下滚动，实时调整速度，按 Esc 停止。",
   "permissions": [

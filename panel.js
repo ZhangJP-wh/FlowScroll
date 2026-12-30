@@ -18,7 +18,11 @@ header:active{cursor:grabbing;background:#cde7dc}
 small{margin-left:auto;background:#f5fbf8}
 #close{font:22px/1 system-ui;padding:3px 6px;border:0;background:none;margin-left:6px}
 #close:hover{background:#c2e0d4}
-input{box-sizing:border-box;display:block}
+.adjust{display:flex;align-items:center;gap:9px;margin:10px 0 14px}
+.adjust input{flex:1;min-width:0;margin:0;cursor:pointer}
+.adjust button{flex:none;width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font:500 21px/1 system-ui;color:#086955;touch-action:manipulation}
+.adjust button:active{background:#daeee6}
+.adjust button:disabled{opacity:.4;cursor:default}
 </style><div class="box" role="region" aria-label="慢刷">
 <header title="按住拖动面板"><span style="display:flex;align-items:center;gap:8px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="26" height="26">
  <defs><linearGradient id="sea" x2="0.4" y2="1"><stop stop-color="#09947b"/><stop offset="1" stop-color="#045449"/></linearGradient></defs>
@@ -30,7 +34,11 @@ input{box-sizing:border-box;display:block}
 </svg>
 慢刷</span><small>连接中</small><button id="close" title="关闭面板（保留滚动状态）" aria-label="关闭面板">×</button></header>
 <section><label for="speed">滚动速度</label><span><b>160</b> 像素 / 秒</span></section>
+<div class="adjust">
+<button id="minus" aria-label="减速 5 像素每秒" title="减速 5 像素/秒">−</button>
 <input id="speed" type="range" min="5" max="400" value="160" step="5" disabled>
+<button id="plus" aria-label="加速 5 像素每秒" title="加速 5 像素/秒">+</button>
+</div>
 <nav><button data-v="20">慢读</button><button data-v="60">浏览</button><button data-v="160">快刷</button></nav>
 <button id="toggle" disabled>开始滚动</button>
 <footer>向上回看即暂停 · 切走暂停，切回继续</footer>
@@ -67,6 +75,8 @@ input{box-sizing:border-box;display:block}
  for(const type of ['click','pointerdown','keydown','mousedown'])shadow.addEventListener(type,e=>e.stopPropagation())
  function display(value){
   slider.value=value
+  $('#minus').disabled=value<=+slider.min
+  $('#plus').disabled=value>=+slider.max
   $('b').textContent=value
   shadow.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===value)))
  }
@@ -87,6 +97,8 @@ input{box-sizing:border-box;display:block}
   feed.setSpeed(v)
   chrome.storage.local.set({speedV2:v})
  }
+ $('#minus').onclick=()=>{slider.stepDown();slider.oninput()}
+ $('#plus').onclick=()=>{slider.stepUp();slider.oninput()}
  shadow.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{slider.value=b.dataset.v;slider.oninput()})
  toggle.onclick=()=>{feed.state().running?feed.stop():feed.start();status()}
  status()
