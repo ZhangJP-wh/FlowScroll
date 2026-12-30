@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<style>
+body{width:264px;margin:0;padding:20px;background:#f5f8f6;color:#193d35;font:14px system-ui}
+header,section,nav{display:flex;justify-content:space-between;align-items:center}
+header{font-size:21px;font-weight:700}small{font:12px system-ui;background:#dcece6;padding:5px 10px;border-radius:20px}
+section{margin-top:24px}b{font-size:23px;font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:#087863;margin:14px 0}
+button{cursor:pointer;border:1px solid #c9dcd6;border-radius:10px;padding:7px 17px;background:white;color:inherit;font:inherit}
+button:hover{filter:brightness(.94)}#toggle{background:#086955;color:white;width:100%;padding:12px;margin-top:20px;font-weight:bold}
+footer{text-align:center;color:#526961;margin-top:12px;font-size:12px}
+</style>
+<header><span style="display:flex;align-items:center;gap:8px"><img src="icons/64.png" width="26" height="26" alt="">慢刷</span><small>连接中</small></header>
+<section><label for="speed">滚动速度</label><span><b>40</b> 像素 / 秒</span></section>
+<input id="speed" type="range" min="5" max="400" value="40" step="5" disabled>
+<nav><button data-v="20">慢读</button><button data-v="60">浏览</button><button data-v="160">快刷</button></nav>
+<button id="toggle" disabled>开始滚动</button>
+<footer>关闭面板后继续滚动 · 在网页按 Esc 停止</footer>
+<script src="popup.js"></script></html>
