@@ -91,8 +91,13 @@
  if(target.scrollTop<previousTop-0.5&&target.scrollHeight===previousHeight)stop()
  else remember()
  }
+ function notifyMenu(){
+ if(chrome.runtime.id)chrome.runtime.sendMessage({action:'flowChanged'}).catch(()=>{})
+ }
  function stop(){
+ if(!running)return
  running=false
+ notifyMenu()
  suspend()
  removeEventListener('keydown',key,true)
  removeEventListener('wheel',wheel,true)
@@ -132,6 +137,7 @@
  target=null
  nextScan=carry=stall=0
  running=true
+ notifyMenu()
  addEventListener('keydown',key,true)
  addEventListener('wheel',wheel,{capture:true,passive:true})
  addEventListener('scroll',checkBack,{capture:true,passive:true})
